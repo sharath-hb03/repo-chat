@@ -11,4 +11,6 @@ urlpatterns = [
     path('repo/<int:repo_id>/delete/', views.delete_repo, name='delete_repo'),
     path('chat/<int:repo_id>/', views.chat, name='chat'),
     path('chat/<int:repo_id>/send/', views.send_message, name='send_message'),
+    path('chat/<int:repo_id>/lld/level1/', views.lld_level1, name='lld_level1'),
+    path('chat/<int:repo_id>/lld/level2/', views.lld_level2, name='lld_level2'),
 ]

@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.core.paginator import Paginator
@@ -9,6 +9,7 @@ from app.models import Repo, ChatMessage
 from app.forms import RegisterForm, LoginForm, RepoForm
 from app.indexer import index_repo
 from app.retriever import ask_question
+from app.doc_generator import generate_level1, generate_level2
 
 
 def landing(request):
@@ -165,3 +166,31 @@ def send_message(request, repo_id):
     ChatMessage.objects.create(repo=repo, role=ChatMessage.ROLE_ASSISTANT, content=answer)
 
     return JsonResponse({'answer': answer})
+
+
+@login_required
+@require_POST
+def lld_level1(request, repo_id):
+    repo = get_object_or_404(Repo, id=repo_id, user=request.user)
+
+    try:
+        content = generate_level1(repo.id, repo.name)
+        return JsonResponse({'content': content})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required
+@require_POST
+def lld_level2(request, repo_id):
+    repo = get_object_or_404(Repo, id=repo_id, user=request.user)
+
+    query = request.POST.get('query', '').strip()
+    if not query:
+        return JsonResponse({'error': 'Please enter a class or component name.'}, status=400)
+
+    try:
+        content = generate_level2(repo.id, repo.name, query)
+        return JsonResponse({'content': content})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
